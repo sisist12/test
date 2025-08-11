@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Scientific Calculator</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f0f0f0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+    .calculator {
+        border: 2px solid #ccc;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        background-color: #fff;
+    }
+    .calculator-display {
+        width: 100%;
+        height: 60px;
+        border: none;
+        background-color: #222;
+        color: #fff;
+        text-align: right;
+        padding: 10px;
+        font-size: 2em;
+        box-sizing: border-box;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+    }
+    .calculator-keys {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 1px;
+    }
+    .calculator-key {
+        height: 60px;
+        border: none;
+        background-color: #f9f9f9;
+        font-size: 1.5em;
+        cursor: pointer;
+    }
+    .calculator-key:hover {
+        background-color: #f0f0f0;
+    }
+    .key-operator {
+        background-color: #f0ad4e;
+        color: #fff;
+    }
+    .key-operator:hover {
+        background-color: #ec971f;
+    }
+    .key-equal {
+        background-color: #5cb85c;
+        color: #fff;
+        grid-column: span 2;
+    }
+    .key-equal:hover {
+        background-color: #4cae4c;
+    }
+</style>
+</head>
+<body>
+
+<div class="calculator">
+    <input type="text" class="calculator-display" value="" disabled />
+    <div class="calculator-keys">
+        <button type="button" class="calculator-key" value="sin">sin</button>
+        <button type="button" class="calculator-key" value="cos">cos</button>
+        <button type="button" class="calculator-key" value="tan">tan</button>
+        <button type="button" class="calculator-key" value="log">log</button>
+        <button type="button" class="calculator-key" value="sqrt">√</button>
+
+        <button type="button" class="calculator-key" value="7">7</button>
+        <button type="button" class="calculator-key" value="8">8</button>
+        <button type="button" class="calculator-key" value="9">9</button>
+        <button type="button" class="calculator-key key-operator" value="/">&divide;</button>
+        <button type="button" class="calculator-key key-operator" value="C">C</button>
+
+
+        <button type="button" class="calculator-key" value="4">4</button>
+        <button type="button" class="calculator-key" value="5">5</button>
+        <button type="button" class="calculator-key" value="6">6</button>
+        <button type="button" class="calculator-key key-operator" value="*">&times;</button>
+        <button type="button" class="calculator-key" value="(">(</button>
+
+        <button type="button" class="calculator-key" value="1">1</button>
+        <button type="button" class="calculator-key" value="2">2</button>
+        <button type="button" class="calculator-key" value="3">3</button>
+        <button type="button" class="calculator-key key-operator" value="-">-</button>
+        <button type="button" class="calculator-key" value=")">)</button>
+
+
+        <button type="button" class="calculator-key" value="0">0</button>
+        <button type="button" class="calculator-key" value=".">.</button>
+        <button type="button" class="calculator-key key-operator" value="+">+</button>
+        <button type="button" class="calculator-key key-equal" value="=">=</button>
+    </div>
+</div>
+
+<script>
+    const display = document.querySelector('.calculator-display');
+    const keys = document.querySelector('.calculator-keys');
+
+    let currentExpression = '';
+
+    function updateDisplay() {
+        // Replace operator values with display symbols for better readability
+        const displayExpression = currentExpression
+            .replace(/sqrt\(/g, '√(')
+            .replace(/\*/g, '×')
+            .replace(/\//g, '÷');
+        display.value = displayExpression;
+    }
+
+    function handleButton(value) {
+        if (value === '=') {
+            calculate();
+        } else if (value === 'C') {
+            clearAll();
+        } else if (value === 'sin' || value === 'cos' || value === 'tan' || value === 'log' || value === 'sqrt') {
+            appendFunction(value);
+        } else {
+            appendValue(value);
+        }
+        updateDisplay();
+    }
+
+    function appendValue(value) {
+        currentExpression += value;
+    }
+
+    function appendFunction(func) {
+        currentExpression += func + '(';
+    }
+
+    function clearAll() {
+        currentExpression = '';
+    }
+
+    function calculate() {
+        if (currentExpression === '') return;
+        try {
+            // Prepare expression for evaluation
+            let evalExpr = currentExpression
+                .replace(/sin/g, 'Math.sin')
+                .replace(/cos/g, 'Math.cos')
+                .replace(/tan/g, 'Math.tan')
+                .replace(/log/g, 'Math.log10')
+                .replace(/sqrt/g, 'Math.sqrt');
+                // Assuming angles are in radians for Math functions
+
+            const result = eval(evalExpr);
+            if (Number.isNaN(result) || !Number.isFinite(result)) {
+                currentExpression = 'Error';
+            } else {
+                currentExpression = String(result);
+            }
+        } catch (e) {
+            currentExpression = 'Error';
+        }
+    }
+
+    keys.addEventListener('click', event => {
+        const { target } = event;
+        if (!target.matches('button')) {
+            return;
+        }
+        handleButton(target.value);
+    });
+
+    // Initialize display
+    updateDisplay();
+</script>
+
+</body>
+</html>
